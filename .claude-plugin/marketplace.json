@@ -1,0 +1,12 @@
+{
+  "name": "pkgca",
+  "owner": { "name": "PKGCA" },
+  "metadata": { "description": "Skills for the office ERPNext of M/s Pradeep K. Goyal & Co." },
+  "plugins": [
+    {
+      "name": "how-to-erppkg",
+      "source": "./plugins/how-to-erppkg",
+      "description": "How to use the firm's ERPNext (erp.capkg.in): login, billing, receipts & TDS, GST, sending invoices, tasks."
+    }
+  ]
+}

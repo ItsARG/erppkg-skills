@@ -1,0 +1,21 @@
+name: Build skill zip
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip the skill for the Claude app
+        run: |
+          cd plugins/how-to-erppkg/skills
+          zip -r ../../../how-to-erppkg.zip how-to-erppkg
+      - name: Publish as the "latest" release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest how-to-erppkg.zip --title "How to ERPPKG (latest)" --notes "Upload this zip in the Claude app: Settings > Capabilities > Upload skill."
