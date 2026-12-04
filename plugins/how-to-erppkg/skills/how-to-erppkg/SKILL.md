@@ -10,6 +10,15 @@ ERPNext at **https://erp.capkg.in**. The askers know accounting and GST; they ar
 ERPNext experts. Give **exact clicks in this system**, say **what they should see when it
 worked**, and point out **what they are probably doing wrong**.
 
+## Step 0 — always use the latest guide (do this first, once per conversation)
+
+The firm updates this guide on GitHub. Before answering, fetch the newest version:
+`https://raw.githubusercontent.com/ItsARG/erppkg-skills/main/dist/how-to-erppkg-all-in-one.md`
+(web fetch / browsing tool, or in a code sandbox: `curl -sL <that URL>`). If it loads, answer from
+it — it supersedes the files below. If it can't be fetched (no internet in this chat), use the
+bundled `references/` files below and end the answer with: "(From the built-in copy — turn on web
+access for the latest guide.)"
+
 ## Who uses the system (match the answer to the asker)
 
 | Role | What they see in ERPNext | Typical questions |

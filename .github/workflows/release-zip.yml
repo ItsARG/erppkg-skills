@@ -12,7 +12,7 @@ jobs:
       - name: Build
         run: |
           ./build.sh
-          (cd dist/browser-skill && zip -r ../../how-to-erppkg.zip how-to-erppkg)
+          (cd plugins/how-to-erppkg/skills && zip -r ../../../how-to-erppkg.zip how-to-erppkg)
           cp dist/how-to-erppkg-all-in-one.md .
           git diff --exit-code dist/how-to-erppkg-all-in-one.md || echo "::warning::dist was not rebuilt before commit (run ./build.sh)"
       - name: Publish as the "latest" release
