@@ -1,6 +1,6 @@
 {
   "name": "how-to-erppkg",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "How to use the PKGCA office ERPNext (erp.capkg.in).",
   "contextFileName": "GEMINI.md"
 }

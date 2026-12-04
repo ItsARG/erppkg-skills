@@ -5,4 +5,4 @@
 *.pem
 *secret*
 *token*
-dist/
+

@@ -9,18 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build zip (Claude app) and all-in-one file (ChatGPT, Gemini, others)
+      - name: Build
         run: |
-          S=plugins/how-to-erppkg/skills/how-to-erppkg
-          (cd plugins/how-to-erppkg/skills && zip -r ../../../how-to-erppkg.zip how-to-erppkg)
-          {
-            echo "# How to ERPPKG — all-in-one"
-            echo
-            sed '1,/^---$/{/^---$/!d};/^---$/d' "$S/SKILL.md" 2>/dev/null || cat "$S/SKILL.md"
-            for f in login billing receipts-tds purchases gst send-print tasks faq; do
-              echo; echo "---"; echo; cat "$S/references/$f.md"
-            done
-          } > how-to-erppkg-all-in-one.md
+          ./build.sh
+          (cd dist/browser-skill && zip -r ../../how-to-erppkg.zip how-to-erppkg)
+          cp dist/how-to-erppkg-all-in-one.md .
+          git diff --exit-code dist/how-to-erppkg-all-in-one.md || echo "::warning::dist was not rebuilt before commit (run ./build.sh)"
       - name: Publish as the "latest" release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -28,4 +22,4 @@ jobs:
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest how-to-erppkg.zip how-to-erppkg-all-in-one.md assistant-instructions.md \
             --title "How to ERPPKG (latest)" \
-            --notes "Claude app: upload how-to-erppkg.zip. ChatGPT / Gemini / others: use how-to-erppkg-all-in-one.md + assistant-instructions.md (see README)."
+            --notes "Upload once, updates itself: Claude app -> how-to-erppkg.zip. ChatGPT / Gemini -> assistant-instructions.md (+ all-in-one.md as backup). See README."

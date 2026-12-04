@@ -41,3 +41,4 @@ invoices from many orders); it shows which failed so you can retry them.
 ## Changelog
 - 2026-12-04 — First public version for staff (login with Authentik, billing, receipts & TDS,
   purchases, GST, sending/printing, tasks, FAQ).
+- 2026-12-04 — v1.1.0: upload-once auto-updating version for the Claude app, ChatGPT and Gemini (reads dist/ live from GitHub).

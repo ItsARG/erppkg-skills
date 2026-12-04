@@ -1,48 +1,57 @@
 # How to ERPPKG
 
-A Claude skill that helps partners, staff and articles of M/s Pradeep K. Goyal & Co. use the
-office ERPNext (erp.capkg.in): signing in with Authentik, billing, receipts and TDS, GST,
-sending invoices, and tasks.
+A guide that helps partners, staff and articles of M/s Pradeep K. Goyal & Co. use the office
+ERPNext (erp.capkg.in): signing in with Authentik, billing, receipts and TDS, GST, sending
+invoices, and tasks. **Set it up once — it always uses the newest version from this repo.**
 
-## Install in Claude Code (updates automatically)
+Latest guide (single file): https://raw.githubusercontent.com/ItsARG/erppkg-skills/main/dist/how-to-erppkg-all-in-one.md
+
+## Claude app / claude.ai (upload once)
+
+1. Download https://github.com/ItsARG/erppkg-skills/releases/latest/download/how-to-erppkg.zip
+2. Claude → **Settings → Capabilities → Skills → Upload skill** → choose the zip.
+3. Keep **web search / web fetch** on. The skill reads the latest guide from GitHub every chat; with
+   web access off it uses its built-in copy and says so. No need to re-upload when the guide changes.
+
+## ChatGPT
+
+**Easiest:** use the office's shared "How to ERPPKG" GPT link (ask the office).
+
+**Your own GPT / Project:** paste
+https://github.com/ItsARG/erppkg-skills/releases/latest/download/assistant-instructions.md
+into Instructions, turn **Web Search on**, and (optional backup) upload the all-in-one file as Knowledge.
+It reads the latest guide every conversation.
+
+**No setup:** start a chat (web search on) with:
+> Read https://raw.githubusercontent.com/ItsARG/erppkg-skills/main/dist/how-to-erppkg-all-in-one.md and answer only from it, with exact click-paths. My question: …
+
+## Gemini (app)
+
+Gems → New Gem → paste the same `assistant-instructions.md` text → Save. Or start a chat with the
+"No setup" prompt above.
+
+## Claude Code (auto-updating plugin)
 
 ```
 /plugin marketplace add ItsARG/erppkg-skills
 /plugin install how-to-erppkg@pkgca
 ```
-Get updates: `/plugin marketplace update pkgca` (or turn on auto-update in `/plugin` → Marketplaces).
-No GitHub account is needed: the repo is public.
+Then `/plugin` → Marketplaces → pkgca → turn on auto-update.
 
-## Install in the Claude app (claude.ai)
-
-1. Download https://github.com/ItsARG/erppkg-skills/releases/latest/download/how-to-erppkg.zip
-2. Claude app → **Settings → Capabilities → Skills → Upload skill** → choose the zip.
-3. When the office announces an update, download the new zip and upload it again.
-
-## Gemini CLI (updates with one command)
+## Gemini CLI
 
 ```
 gemini extensions install https://github.com/ItsARG/erppkg-skills
 gemini extensions update how-to-erppkg
 ```
 
-## OpenAI Codex, Cursor and other coding agents
+## Codex, Cursor and other coding agents
 
-Clone this repo (or add it to your workspace). They read `AGENTS.md`, which points to the skill.
-Codex can also use the skill folder directly: copy `plugins/how-to-erppkg/skills/how-to-erppkg`
-into `~/.codex/skills/`. Update with `git pull`.
-
-## ChatGPT (Custom GPT / Project) and Gemini (Gem)
-
-1. Download https://github.com/ItsARG/erppkg-skills/releases/latest/download/how-to-erppkg-all-in-one.md
-   and https://github.com/ItsARG/erppkg-skills/releases/latest/download/assistant-instructions.md
-2. **ChatGPT:** Explore GPTs → Create (or a Project) → paste `assistant-instructions.md` into
-   Instructions → upload `how-to-erppkg-all-in-one.md` as Knowledge.
-   **Gemini:** Gems → New Gem → paste the instructions → add the all-in-one file.
-3. These apps keep a copy: when the office announces an update, replace the file.
+Clone this repo; they read `AGENTS.md`. Update with `git pull`.
 
 ## Rules for editing this repo
 
+- Edit only `plugins/how-to-erppkg/skills/how-to-erppkg/` (and `browser-skill/SKILL.md` for the loader).
+- Run `./build.sh` before every commit so `dist/` is current — that file is what everyone reads live.
 - No passwords, tokens, keys, `.env` files, bank account numbers, client details or server internals.
-- Bump `version` in `plugins/how-to-erppkg/.claude-plugin/plugin.json` and add a line to the
-  changelog in `references/faq.md` with every update.
+- Bump `version` in `plugin.json` and `gemini-extension.json` and add a changelog line in `references/faq.md`.
