@@ -1,21 +1,31 @@
-name: Build skill zip
+name: Build downloads for every AI tool
 on:
   push:
     branches: [main]
 permissions:
   contents: write
 jobs:
-  zip:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Zip the skill for the Claude app
+      - name: Build zip (Claude app) and all-in-one file (ChatGPT, Gemini, others)
         run: |
-          cd plugins/how-to-erppkg/skills
-          zip -r ../../../how-to-erppkg.zip how-to-erppkg
+          S=plugins/how-to-erppkg/skills/how-to-erppkg
+          (cd plugins/how-to-erppkg/skills && zip -r ../../../how-to-erppkg.zip how-to-erppkg)
+          {
+            echo "# How to ERPPKG — all-in-one"
+            echo
+            sed '1,/^---$/{/^---$/!d};/^---$/d' "$S/SKILL.md" 2>/dev/null || cat "$S/SKILL.md"
+            for f in login billing receipts-tds purchases gst send-print tasks faq; do
+              echo; echo "---"; echo; cat "$S/references/$f.md"
+            done
+          } > how-to-erppkg-all-in-one.md
       - name: Publish as the "latest" release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest how-to-erppkg.zip --title "How to ERPPKG (latest)" --notes "Upload this zip in the Claude app: Settings > Capabilities > Upload skill."
+          gh release create latest how-to-erppkg.zip how-to-erppkg-all-in-one.md assistant-instructions.md \
+            --title "How to ERPPKG (latest)" \
+            --notes "Claude app: upload how-to-erppkg.zip. ChatGPT / Gemini / others: use how-to-erppkg-all-in-one.md + assistant-instructions.md (see README)."
