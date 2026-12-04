@@ -11,12 +11,11 @@ sending invoices, and tasks.
 /plugin install how-to-erppkg@pkgca
 ```
 Get updates: `/plugin marketplace update pkgca` (or turn on auto-update in `/plugin` → Marketplaces).
-You need access to this private repo (ask the office) and to be signed in to GitHub (`gh auth login`)
-or have SSH access to GitHub.
+No GitHub account is needed: the repo is public.
 
 ## Install in the Claude app (claude.ai)
 
-1. Open this repo's **Releases → latest** and download `how-to-erppkg.zip`.
+1. Download https://github.com/ItsARG/erppkg-skills/releases/latest/download/how-to-erppkg.zip
 2. Claude app → **Settings → Capabilities → Skills → Upload skill** → choose the zip.
 3. When the office announces an update, download the new zip and upload it again.
 
@@ -35,7 +34,8 @@ into `~/.codex/skills/`. Update with `git pull`.
 
 ## ChatGPT (Custom GPT / Project) and Gemini (Gem)
 
-1. Releases → latest → download `how-to-erppkg-all-in-one.md` and `assistant-instructions.md`.
+1. Download https://github.com/ItsARG/erppkg-skills/releases/latest/download/how-to-erppkg-all-in-one.md
+   and https://github.com/ItsARG/erppkg-skills/releases/latest/download/assistant-instructions.md
 2. **ChatGPT:** Explore GPTs → Create (or a Project) → paste `assistant-instructions.md` into
    Instructions → upload `how-to-erppkg-all-in-one.md` as Knowledge.
    **Gemini:** Gems → New Gem → paste the instructions → add the all-in-one file.
