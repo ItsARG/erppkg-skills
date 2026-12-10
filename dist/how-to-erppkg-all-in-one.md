@@ -25,7 +25,8 @@ partner — don't send them hunting through menus they don't have.
 |---|---|
 | Logging in, Authentik, passkey, WhatsApp code, authenticator app, forgot password, "Login with Authentik" | `references/login.md` |
 | Making a bill, item/description, Cancel/Amend, credit note, duplicate | `references/billing.md` |
-| Recording a payment, part payment, client deducted TDS / GST TDS, advance, unpaid list, bad debt | `references/receipts-tds.md` |
+| Recording a payment, part payment, several bills in one payment, client deducted TDS / GST TDS, Amount-TDS, bill paid into a partner's account, advance, unpaid list, client ledger, bad debt | `references/receipts-tds.md` |
+| Journal entries: partner current account, bank-to-bank transfer, unsecured loan, narration | `references/journals.md` |
 | Purchase bills, expenses, why an item is needed | `references/purchases.md` |
 | GST: templates, in-state vs out-state, Non-GST vs Exempt, GSTR-1, invoice numbers | `references/gst.md` |
 | Emailing or WhatsApp-ing an invoice, printing, PDF | `references/send-print.md` |
@@ -164,10 +165,22 @@ You'll see a simple form: TDS, POS, discount, currency and similar fields are hi
 Open the **submitted** invoice → **Create → Return / Credit Note** → adjust amount (keep the same
 item so GST matches) → Submit. With GST it reverses output GST and goes to GSTR-1 (CDNR/CDNUR).
 
+- Credit notes have **their own number series**: **PKCN-26-001…** (PKGCA), **GCCN-26-001…** (G&C).
+  It is set automatically.
+- **Client paid less after a complaint:** Qty −1, **Rate = the shortfall before GST** (GST
+  calculates itself), and **untick "Update Outstanding for Self"** so the credit note reduces the
+  original bill. Then record the receipt for what was paid. Issue it by 30 November after the
+  financial year ends. Registered clients see it on their GST portal; tell them it's coming.
+- **Which bill is it linked to?** Return Against on the credit note; on the original bill →
+  **Connections → Returns**.
+- A submitted test document can be **cancelled** but not deleted. Cancelled entries don't affect
+  any balance.
+
 ## Common mistakes
 
 - Using **Sales Order** — not needed; it posts nothing and isn't in GST.
-- Narration in **Remarks** — it won't print. Use the item **Description**.
+- Narration for the **printed bill** goes in the item **Description**. **Narration/Remarks**
+  (More Info tab) does not print — it is the ledger narration that shows in the General Ledger.
 - Leaving it in **Draft** — drafts are invisible to reports and GST.
 - New client without a **Contact** (email + mobile) — emailing and WhatsApp won't work.
 - Invoice numbers must stay **16 characters or less** for GST — don't invent long series.
@@ -178,12 +191,16 @@ item so GST matches) → Submit. With GST it reverses output GST and goes to GST
 
 ## Normal receipt — always start from the invoice
 
-Open the **submitted** invoice → **Create → Payment**.
+Open the **submitted** invoice → **Create → Payment**. The receipt form is kept short on purpose
+(Dec 2026): only the fields below show.
+- **Posting Date** — the date the money **reached the bank** (not today's date). This is the date
+  the books use. Cheque/Reference Date copies it automatically; change it only if different.
 - **Mode of Payment** — Bank Transfer / UPI / Cheque / Cash. It pre-fills the bank; **change it if
   the money reached a different bank**.
 - **Account Paid To** — the bank or `Cash - PKGCA` the money actually went to.
-- **Reference No / Reference Date** — UTR / UPI ref / cheque no. (required for bank).
+- **Reference No** — UTR / UPI ref / cheque no. (required for bank).
 - **Paid Amount** — what actually came in.
+- **Narration/Remarks** (bottom) — optional; type what the receipt is. Empty = ERPNext writes one.
 - Save → **Submit**. The invoice becomes **Paid** (or **Partly Paid**).
 
 **Part payments:** one Payment Entry per receipt, each from the invoice (Create → Payment).
@@ -192,13 +209,63 @@ Open the **submitted** invoice → **Create → Payment**.
 
 Bill ₹1,18,000 (fee 1,00,000 + GST 18,000). Client pays ₹1,08,000, deducts ₹10,000 TDS:
 1. Create → Payment from the invoice. **Paid Amount = 1,08,000.**
-2. **References** — leave **Allocated = 1,18,000** (the full bill).
-3. **Deductions or Loss** → add row: **Account = `TDS AY 27-28 - PKGCA`** (this year, FY 2026-27),
-   Amount 10,000, Cost Center `Main - PKGCA`.
+2. **Deductions or Loss** (opens by itself) → add row → **Account = `TDS AY 27-28 - PKGCA`**
+   (this year, FY 2026-27). Only the two TDS accounts are offered. The **amount fills itself**:
+   10% of the bill before GST (here 10,000). Cost Center fills itself (`Main - PKGCA`).
+   If the client deducted a different figure, just type over it.
+3. **References → Allocated** updates itself to 1,18,000 (paid + deductions). Check **Difference
+   Amount = 0**.
 4. Submit → invoice **Paid**, bank 1,08,000, TDS receivable 10,000.
 
-**Public sector banks also cut 2% GST TDS** on the fee (before GST). Add a second deduction row
-`TDS on Gst Paid @2% - PKGCA`. Example: fee 1,00,000 → TDS 10,000 + GST TDS 2,000 → Paid Amount 1,06,000.
+**Public sector banks / government bodies also cut 2% GST TDS** on the fee (before GST). Add a
+second deduction row `TDS on Gst Paid @2% - PKGCA`; it suggests 2% of the GST-taxable lines.
+Example: fee 1,00,000 → TDS 10,000 + GST TDS 2,000 → Paid Amount 1,06,000.
+Add only the rows the client actually deducted (some cut both, some one, some none).
+
+GST TDS is **not** input tax credit. Accept it on the GST portal ("TDS and TCS Credit Received");
+it then sits in the electronic cash ledger and is used to pay GST. GSTR-1 shows the bill in full.
+
+## One payment for several bills
+
+1. Open the first bill → **Create → Payment**.
+2. **References → Add Row** → Type `Sales Invoice` (the only choice) → the next bill. Repeat.
+3. Add the **deduction rows** (TDS total, GST TDS total — the suggestion adds up all bills).
+4. **Only now type Paid Amount.** ERPNext then spreads paid + deductions over the bills, oldest
+   first. Each bill's Allocated should equal its outstanding; **Difference Amount = 0**.
+5. Submit.
+
+Do **not** select bills in the Sales Invoice list and use **Actions → Payment** — that makes one
+separate draft receipt per bill, not one receipt.
+
+## Expected bank receipt (Amount-TDS)
+
+On the **Customer → Tax tab → Expected TDS deductor**: TDS and GST TDS / Only TDS / Only GST TDS /
+No deduction — what this client usually cuts. New bills copy it. The bill then shows
+**Amount-TDS** = bill − 10% TDS (on fee before GST) − 2% GST TDS (on GST lines), and the Sales
+Invoice list has an **Amount-TDS** column — match it against the bank statement.
+Changing it on a bill (Update) or on the Customer asks whether to update all that client's unpaid
+bills. It is only a guide; it posts nothing. Old bills brought over from Tally have no GST split,
+so GST TDS isn't calculated on them.
+
+## Client paid less (complaint / agreed reduction)
+
+Don't put the shortfall in Deductions or Write Off — the GST would stay paid. Make a **credit note**
+first (see billing.md → Credit note), then record the receipt for what was actually paid.
+
+## Bill paid into a partner's personal account
+
+A receipt can only go to a bank or cash account, so use a **Journal Entry** (Entry Type Journal
+Entry, Posting Date = date received):
+
+| Account | Party | Debit | Credit | Reference (row's ✏️) |
+|---|---|---|---|---|
+| `Debtors - PKGCA` | Customer = the client | | full bill | Sales Invoice → the bill |
+| the partner's **Current A/c** (under Capital Account) | | amount he received | | |
+| `TDS AY 27-28 - PKGCA` (if cut) | | TDS | | |
+| `TDS on Gst Paid @2% - PKGCA` (if cut) | | GST TDS | | |
+
+The **Reference on the Debtors row is essential** — without it the bill stays unpaid. Debit total
+= credit total. Write the Narration/Remarks. See journals.md for other partner entries.
 
 Never use `TDS - PKGCA` or `TDS Payable` for client TDS — those are what the firm owes.
 
@@ -213,6 +280,9 @@ Entries → select → Allocate → Reconcile.
 - **Unpaid bills:** Sales Invoice list → filter **Outstanding Amount > 0** (save it as "Unpaid"),
   or report **Accounts Receivable**.
 - **What settled a bill:** open the invoice → **Connections / Payment Entry** links at the top.
+- **A client's ledger (like Tally):** report **General Ledger** → Party Type Customer → Party →
+  dates. Group By "Group by Voucher (Consolidated)" for a Tally-like view.
+- **All clients with balances:** **Accounts Receivable** or **Customer Ledger Summary**.
 
 ## Bad debt (client will never pay) — partners decide
 
@@ -225,6 +295,66 @@ Type = Sales Invoice, Reference Name = the bill** → Submit. The invoice turns 
 - Making the Payment Entry from the menu instead of **from the invoice** → it isn't linked, the bill stays unpaid.
 - Putting the TDS amount in **Paid Amount** — Paid Amount is only what reached the bank.
 - Reducing **Allocated** to the cash received — keep it at the full bill so the bill closes.
+- Typing Paid Amount **before** adding several bills / deductions — ERPNext allocates only the cash;
+  re-type Paid Amount after the deduction rows.
+- Posting Date left as today when the money came earlier — the bank ledger won't match the statement.
+
+---
+
+# Journal entries: partners, bank transfers, loans, narration
+
+## Narration — always the "Narration/Remarks" box
+
+The box called **Narration/Remarks** is the one that reaches the **General Ledger → Remarks**
+column (and Excel exports). It is on Payment Entry (bottom of the receipt), Journal Entry (main
+form), Sales Invoice and Purchase Invoice (More Info tab). One narration per entry, not per row.
+
+## Partner current account
+
+Each partner has a **Capital A/c** (fixed capital) and a **Current A/c** (day-to-day money), both
+under **Capital Account**. A partner is never a Customer or Supplier.
+- **Credit balance** = the firm owes the partner. **Debit balance** = the partner holds firm money.
+- See it: **General Ledger** → Account = the partner's Current A/c.
+
+| Situation | Entry (Journal Entry) | Debit | Credit |
+|---|---|---|---|
+| Client paid a bill into the partner's personal account | Journal Entry | partner Current A/c (+ TDS rows) | `Debtors - PKGCA`, Party = client, **Reference = the bill** (see receipts-tds.md) |
+| Partner transfers money into the firm's bank | **Bank Entry** (needs Reference No/Date) | the bank | partner Current A/c |
+| Partner paid a firm expense himself (no GST bill) | Journal Entry | the expense, e.g. `Travelling Expenses - PKGCA` | partner Current A/c |
+| Partner paid a supplier's GST bill | first the **Purchase Invoice** (for ITC), then Journal Entry | `Creditors - PKGCA`, Party = supplier, **Reference = Purchase Invoice** | partner Current A/c |
+| Firm gives the partner money / drawings | **Bank Entry** or **Cash Entry** | partner Current A/c | bank or `Cash - PKGCA` |
+
+Partner **salary** is different: Journal Entry → More Info → From Template **"Salary to Partner +
+TDS"** (TDS u/s 194T). Plain withdrawals from the current account have no TDS.
+
+## Bank to bank (contra)
+
+**Payment Entry → + Add → Payment Type Internal Transfer** → Account Paid From = the bank the money
+left → Account Paid To = the bank it reached → amount → Reference No (UTR) and date → Submit.
+(Same result: Journal Entry, Entry Type **Contra Entry**, Debit receiving bank / Credit paying bank.)
+Check both bank statements first: if no money left the other bank, it wasn't a transfer.
+
+## Unsecured loan taken
+
+One ledger **per lender**: Chart of Accounts → **Source of Funds (Liabilities) - PKGCA** → Add Child
+→ "<Lender name> Unsecured Loan A/c".
+
+| Step | Entry | Debit | Credit |
+|---|---|---|---|
+| Loan received | **Bank Entry** | the bank | lender's loan A/c |
+| Interest (year end / quarterly) | Journal Entry | `Interest on Unsecured Loans - PKGCA` (gross) | `TDS Payable - PKGCA` (10% TDS u/s 194A if interest to that lender > ₹10,000 in the year) and the lender's loan A/c (net) — or the bank if interest is paid out |
+| Repayment | **Bank Entry** | lender's loan A/c | the bank |
+
+Rules: no loan taken or repaid in **cash of ₹20,000 or more** (old s.269SS / 269T). Deposit the
+TDS by the 7th of next month; it goes in the quarterly non-salary TDS return. If the lender is a
+partner, use his capital/current account instead (partner interest is limited by the deed, max
+12%). Get a loan confirmation from each lender at year end.
+
+## Common mistakes
+
+- Leaving the **Reference** blank on a Debtors/Creditors row — the bill stays open.
+- Typing the narration in a row instead of **Narration/Remarks**.
+- Debit total ≠ credit total — ERPNext won't submit.
 
 ---
 
@@ -428,6 +558,16 @@ Entry, not the invoice.
 **What is Bulk Transaction?** A log ERPNext keeps when many documents are created at once (e.g.
 invoices from many orders); it shows which failed so you can retry them.
 
+**Where do I see a ledger like in Tally?** Report **General Ledger** → filter Party (client /
+supplier) or Account (bank, partner, TDS) → dates. Chart of Accounts → click an account → View Ledger.
+
+**Where do I write the narration?** In **Narration/Remarks** — the same field on receipts, journals,
+sales and purchase bills, and it shows in the General Ledger. On a sales bill the item
+Description is what prints.
+
+**Why can't I delete a cancelled entry?** The firm keeps ledger history; cancelled entries stay but
+don't change any balance.
+
 ---
 
 ## Changelog
@@ -435,3 +575,6 @@ invoices from many orders); it shows which failed so you can retry them.
   purchases, GST, sending/printing, tasks, FAQ).
 - 2026-12-04 — v1.1.0: upload-once auto-updating version for the Claude app, ChatGPT and Gemini (reads dist/ live from GitHub).
 - 2026-12-04 — v1.2.0: one-line install in the Claude app (Plugins → Add marketplace → ItsARG/erppkg-skills); the skill reads the latest guide every chat.
+- 2026-12-10 — v1.3.0: simple receipt form (auto TDS / GST TDS suggestion, several bills in one
+  payment), Amount-TDS expected receipt, credit-note series and short payments, Narration/Remarks,
+  new journals.md (partner current account, bank transfer, unsecured loan), Tally-style ledgers.

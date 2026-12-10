@@ -38,10 +38,22 @@ You'll see a simple form: TDS, POS, discount, currency and similar fields are hi
 Open the **submitted** invoice → **Create → Return / Credit Note** → adjust amount (keep the same
 item so GST matches) → Submit. With GST it reverses output GST and goes to GSTR-1 (CDNR/CDNUR).
 
+- Credit notes have **their own number series**: **PKCN-26-001…** (PKGCA), **GCCN-26-001…** (G&C).
+  It is set automatically.
+- **Client paid less after a complaint:** Qty −1, **Rate = the shortfall before GST** (GST
+  calculates itself), and **untick "Update Outstanding for Self"** so the credit note reduces the
+  original bill. Then record the receipt for what was paid. Issue it by 30 November after the
+  financial year ends. Registered clients see it on their GST portal; tell them it's coming.
+- **Which bill is it linked to?** Return Against on the credit note; on the original bill →
+  **Connections → Returns**.
+- A submitted test document can be **cancelled** but not deleted. Cancelled entries don't affect
+  any balance.
+
 ## Common mistakes
 
 - Using **Sales Order** — not needed; it posts nothing and isn't in GST.
-- Narration in **Remarks** — it won't print. Use the item **Description**.
+- Narration for the **printed bill** goes in the item **Description**. **Narration/Remarks**
+  (More Info tab) does not print — it is the ledger narration that shows in the General Ledger.
 - Leaving it in **Draft** — drafts are invisible to reports and GST.
 - New client without a **Contact** (email + mobile) — emailing and WhatsApp won't work.
 - Invoice numbers must stay **16 characters or less** for GST — don't invent long series.

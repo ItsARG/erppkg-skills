@@ -36,7 +36,8 @@ partner — don't send them hunting through menus they don't have.
 |---|---|
 | Logging in, Authentik, passkey, WhatsApp code, authenticator app, forgot password, "Login with Authentik" | `references/login.md` |
 | Making a bill, item/description, Cancel/Amend, credit note, duplicate | `references/billing.md` |
-| Recording a payment, part payment, client deducted TDS / GST TDS, advance, unpaid list, bad debt | `references/receipts-tds.md` |
+| Recording a payment, part payment, several bills in one payment, client deducted TDS / GST TDS, Amount-TDS, bill paid into a partner's account, advance, unpaid list, client ledger, bad debt | `references/receipts-tds.md` |
+| Journal entries: partner current account, bank-to-bank transfer, unsecured loan, narration | `references/journals.md` |
 | Purchase bills, expenses, why an item is needed | `references/purchases.md` |
 | GST: templates, in-state vs out-state, Non-GST vs Exempt, GSTR-1, invoice numbers | `references/gst.md` |
 | Emailing or WhatsApp-ing an invoice, printing, PDF | `references/send-print.md` |

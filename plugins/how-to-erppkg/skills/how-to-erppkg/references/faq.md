@@ -36,6 +36,16 @@ Entry, not the invoice.
 **What is Bulk Transaction?** A log ERPNext keeps when many documents are created at once (e.g.
 invoices from many orders); it shows which failed so you can retry them.
 
+**Where do I see a ledger like in Tally?** Report **General Ledger** → filter Party (client /
+supplier) or Account (bank, partner, TDS) → dates. Chart of Accounts → click an account → View Ledger.
+
+**Where do I write the narration?** In **Narration/Remarks** — the same field on receipts, journals,
+sales and purchase bills, and it shows in the General Ledger. On a sales bill the item
+Description is what prints.
+
+**Why can't I delete a cancelled entry?** The firm keeps ledger history; cancelled entries stay but
+don't change any balance.
+
 ---
 
 ## Changelog
@@ -43,3 +53,6 @@ invoices from many orders); it shows which failed so you can retry them.
   purchases, GST, sending/printing, tasks, FAQ).
 - 2026-12-04 — v1.1.0: upload-once auto-updating version for the Claude app, ChatGPT and Gemini (reads dist/ live from GitHub).
 - 2026-12-04 — v1.2.0: one-line install in the Claude app (Plugins → Add marketplace → ItsARG/erppkg-skills); the skill reads the latest guide every chat.
+- 2026-12-10 — v1.3.0: simple receipt form (auto TDS / GST TDS suggestion, several bills in one
+  payment), Amount-TDS expected receipt, credit-note series and short payments, Narration/Remarks,
+  new journals.md (partner current account, bank transfer, unsecured loan), Tally-style ledgers.
