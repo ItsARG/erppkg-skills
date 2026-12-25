@@ -56,3 +56,6 @@ don't change any balance.
 - 2026-12-10 — v1.3.0: simple receipt form (auto TDS / GST TDS suggestion, several bills in one
   payment), Amount-TDS expected receipt, credit-note series and short payments, Narration/Remarks,
   new journals.md (partner current account, bank transfer, unsecured loan), Tally-style ledgers.
+- 2026-12-25 — v1.4.0: how to make a new expense item properly (Item Defaults row, tax template, SAC),
+  software as expense or asset, partner paid a supplier's GST bill, fixing a submitted bill
+  (Cancel → Amend → Payment Reconciliation), and new common mistakes.
